@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Coding Club – Introductory Session | Vignan ITS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b0f1a; --card:#101626; --muted:#8aa2ff; --text:#eaf0ff; --accent:#7cf7d4; --accent2:#ffb3d1;
+      --ring: 0 0 0 6px rgba(124,247,212,.15);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:radial-gradient(1200px 800px at 70% -10%, #1a2240 0%, #0b0f1a 55%, #070b13 100%);color:var(--text);font-family:Poppins, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";}
+    a{color:inherit;text-decoration:none}
+    .snap-container{
+      height:100%;
+      overflow-y:auto;
+      scroll-snap-type:y mandatory;
+      scroll-behavior:smooth;
+    }
+    section{
+      min-height:100vh;
+      padding:24px clamp(16px, 3vw, 48px);
+      display:grid;
+      place-items:center;
+      position:relative;
+      scroll-snap-align:start;
+      scroll-snap-stop:always;
+    }
+    .glass{
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      backdrop-filter: blur(10px);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:20px;
+      box-shadow:0 10px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    .header{
+      width:min(1100px, 100%);
+      padding:20px 24px;
+      gap:14px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+    }
+    .row{
+      display:grid;
+      grid-template-columns:auto 1fr;
+      align-items:center;
+      gap:14px;
+      width:100%;
+      justify-items:start;
+    }
+    /* centered row */
+    .row.centered{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:14px;
+      width:100%;
+    }
+    .title{font-weight:800; letter-spacing:.2px}
+    .college{font-size:clamp(18px, 3.4vw, 28px); opacity:.95; text-align:center}
+    .dept{font-size:clamp(22px, 4vw, 36px); background:linear-gradient(90deg, var(--accent), var(--muted)); -webkit-background-clip:text; background-clip:text; color:transparent}
+    .logo{
+      width:clamp(38px, 5vw, 56px); height:clamp(38px, 5vw, 56px);
+      object-fit:cover; object-position:center;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow:0 8px 24px rgba(0,0,0,.35);
+      background:#fff;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .logo[data-shape="square"]{ border-radius:50% }
+    .quote{
+      margin-top:8px;
+      font-size:clamp(14px, 2.2vw, 18px);
+      color:#cfe3ff;
+      text-align:center;
+    }
+    .nav-dots{
+      position:fixed; right:18px; top:50%; transform:translateY(-50%);
+      display:flex; flex-direction:column; gap:10px; z-index:30;
+    }
+    .dot{
+      width:10px; height:10px; border-radius:50%;
+      background:rgba(255,255,255,.25); border:1px solid rgba(255,255,255,.25);
+      transition:.25s; cursor:pointer;
+    }
+    .dot.active{ background:linear-gradient(90deg, var(--accent), var(--muted)); box-shadow:0 0 0 6px rgba(122,162,255,.15)}
+    .card{
+      width:min(1100px, 100%);
+      padding:clamp(18px, 2.8vw, 28px);
+    }
+    .banner{
+      display:grid; gap:18px; align-items:center; justify-items:center; text-align:center;
+    }
+    .banner h2{ font-size:clamp(28px,5vw,44px); margin:0; line-height:1.1 }
+    .banner p{ max-width:60ch; opacity:.9 }
+    .tag{
+      display:inline-block; padding:8px 12px; border-radius:999px;
+      background:rgba(124,247,212,.12); border:1px solid rgba(124,247,212,.25); color:var(--accent);
+      font-size:12px; letter-spacing:.4px; text-transform:uppercase;
+    }
+    .poster{
+      width:100%; aspect-ratio:16/6; border-radius:18px; overflow:hidden; border:1px solid rgba(255,255,255,.08);
+      background:
+        radial-gradient(600px 180px at 20% 20%, rgba(124,247,212,.12), transparent 70%),
+        radial-gradient(600px 180px at 80% 80%, rgba(138,162,255,.15), transparent 70%),
+        linear-gradient(135deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      display:grid; place-items:center;
+    }
+    .poster h3{
+      font-size: clamp(24px, 4.2vw, 40px);
+      margin:0; font-weight:800; letter-spacing:.5px;
+      background:linear-gradient(90deg,#fff, #cfe3ff); -webkit-background-clip:text; color:transparent;
+      text-shadow:0 0 12px rgba(138,162,255,.25);
+    }
+    .buttons{
+      display:grid; grid-template-columns:1fr 1fr; gap:16px; width:100%;
+    }
+    @media (max-width:820px){ .buttons{ grid-template-columns:1fr } }
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      padding:14px 20px; font-weight:600; border-radius:12px; border:1px solid rgba(255,255,255,.12);
+      background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      box-shadow:0 8px 25px rgba(0,0,0,.3);
+      transition:all .2s ease; cursor:pointer;
+      text-align:center; text-decoration:none;
+      font-size:14px; min-width:140px;
+      color:var(--text);
+    }
+    .btn:hover{ 
+      transform:translateY(-2px); 
+      box-shadow:0 12px 35px rgba(0,0,0,.4);
+      background:linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.06));
+    }
+    .btn:active{ transform:translateY(0); box-shadow:var(--ring)}
+    .btn-primary{ 
+      border-color:rgba(124,247,212,.4); 
+      background:linear-gradient(180deg, rgba(124,247,212,.12), rgba(124,247,212,.08));
+      color:var(--accent) !important;
+      font-size:14px !important;
+    }
+    .btn-primary:hover{
+      background:linear-gradient(180deg, rgba(124,247,212,.18), rgba(124,247,212,.12));
+      box-shadow:0 12px 35px rgba(124,247,212,.15);
+      color:var(--accent) !important;
+    }
+    .btn-secondary{ 
+      border-color:rgba(124,247,212,.4);
+      background:linear-gradient(180deg, rgba(124,247,212,.12), rgba(124,247,212,.08));
+      color:var(--accent) !important;
+      font-size:14px !important;
+    }
+    .btn-secondary:hover{
+      background:linear-gradient(180deg, rgba(124,247,212,.18), rgba(124,247,212,.12));
+      box-shadow:0 12px 35px rgba(124,247,212,.15);
+      color:var(--accent) !important;
+    }
+    .subtle{ font-size:13px; opacity:.85 }
+    .list{ margin:0; padding-left:18px; line-height:1.7 }
+    .footer{ text-align:center; font-size:14px; opacity:.9 }
+    .heart{ color:var(--accent2) }
+
+    /* Overlays */
+    .overlay{
+      position:fixed; inset:0; background:rgba(7,11,19,.92); backdrop-filter: blur(8px);
+      display:none; z-index:50; padding:20px; overflow:auto;
+    }
+    .overlay.show{ display:block }
+
+    .wheel-wrap{
+      display:grid; gap:18px; grid-template-columns:1.2fr .8fr; align-items:center;
+      width:min(1200px,100%); margin:0 auto;
+    }
+    @media (max-width:1000px){ .wheel-wrap{ grid-template-columns:1fr } }
+    .panel{ padding:18px; border-radius:16px; border:1px solid rgba(255,255,255,.08) }
+    .panel h3{ margin:0 0 8px 0 }
+    .grid{
+      display:grid; gap:12px; grid-template-columns:1fr 1fr;
+    }
+    .grid > div{ display:flex; flex-direction:column; gap:6px }
+    input[type="number"], input[type="range"], select{
+      width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,.15);
+      background:rgba(255,255,255,.06); color:var(--text)
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px;
+      background:rgba(138,162,255,.12); border:1px solid rgba(138,162,255,.3); font-size:12px;
+    }
+    .history{ display:flex; flex-wrap:wrap; gap:8px }
+    canvas{ width:100%; height:auto; max-width:640px; aspect-ratio:1/1; border-radius:50%; background:#0a0f1a; border:1px solid rgba(255,255,255,.08)}
+    .mini-note{font-size:12px; opacity:.75}
+  </style>
+</head>
+<body>
+  <div class="snap-container" id="snap">
+    <!-- Section 1: Introduction / Header -->
+    <section id="s1">
+      <div class="card glass header">
+        <div class="row centered">
+          <img class="logo" id="collegeLogo" src="./assets/college-logo.png" alt="College Logo" data-shape="square">
+          <div class="title college">Vignan Institute of Technology and Science</div>
+        </div>
+
+        <div class="row centered">
+          <img class="logo" id="deptLogo" src="./assets/it-dept.png" alt="IT Dept Logo" data-shape="square" style="width:clamp(46px,6vw,66px); height:clamp(46px,6vw,66px);">
+          <div class="title dept">Department of Information Technology</div>
+        </div>
+
+        <!-- Welcome Freshers Panel -->
+        <div class="glass" style="margin-top:26px; padding:20px 28px; border-radius:16px; max-width:800px; text-align:center;">
+          <h3 style="margin:0 0 14px 0; font-size:clamp(20px,3vw,26px); font-weight:700; color:var(--muted); display:flex; align-items:center; justify-content:center; gap:8px;">
+            ✨ Welcome Freshers!
+          </h3>
+          <p style="font-size:clamp(14px,2.2vw,18px); line-height:1.7; font-style:italic; opacity:.9; margin:0;">
+            The journey of a thousand miles begins with a single step. Today, you take your first step into the world of infinite possibilities. Welcome to the realm where logic meets creativity, and dreams transform into code.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Coding Club Banner -->
+    <section id="s2">
+      <div class="card glass banner">
+        <span class="tag">Coding Club • IT 4th Year</span>
+        <h2>Welcome to the <span style="color:var(--muted)">InfyCoders</span></h2>
+        <p>Where ideas spark, logic sings, and teamwork turns dreams into deploys. Let's craft the future—one commit at a time.</p>
+        <div class="poster">
+          <h3>Introductory Session • Freshers' Edition</h3>
+        </div>
+        <h3><em>“Code | Innovate | Dominate”</em></h3>
+      </div>
+    </section>
+
+    <!-- Section 3: Interactive Events -->
+    <section id="s3">
+      <div class="card glass" style="width:min(1100px,100%); display:grid; gap:22px;">
+        <h2 style="margin:0; text-align:center">Interactive Events</h2>
+        <div class="buttons">
+
+          <!-- Brainwave Blitz -->
+          <div class="glass" style="padding:18px; border-radius:16px; display:flex; flex-direction:column; gap:14px;">
+            <h3 style="margin:6px 0 10px">🧠 Brainwave Blitz</h3>
+            <ul class="list">
+              <li>A quiz designed to tickle your brain and sharpen your wit.</li>
+              <li>30 questions await you, each with 90 seconds to conquer.</li>
+              <li>That’s it—brace yourself, and all the best!</li>
+            </ul>
+            <div style="display:flex; justify-content:center; margin-top:10px;">
+              <button class="btn btn-primary" id="openQuizModal" type="button">Let's GO!!!</button>
+            </div>
+          </div>
+
+          <!-- Truth Roulette -->
+          <div class="glass" style="padding:18px; border-radius:16px; display:flex; flex-direction:column; gap:14px;">
+            <h3 style="margin:6px 0 10px">🎯 Truth Roulette</h3>
+            <ul class="list">
+              <li>Freshers will be grouped into N teams.</li>
+              <li>Our Magic Wheel shall decide which team is chosen.</li>
+              <li>One brave soul from the chosen group must answer a spicy question.</li>
+            </ul>
+            <div style="display:flex; justify-content:center; margin-top:10px;">
+              <button class="btn btn-secondary" id="openWheel" type="button">Spin the Wheel of Fate</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Thank You -->
+    <section id="s4">
+      <div class="card glass" style="text-align:center; padding:clamp(24px, 4vw, 40px);">
+        <h2 style="margin:0 0 24px 0; font-size:clamp(32px, 6vw, 48px); color:var(--muted); font-weight:800;">
+          Thank You!
+        </h2>
+        <p style="font-size:clamp(16px, 3vw, 20px); line-height:1.6; margin:0 0 32px 0; max-width:50ch; opacity:.9; margin-left:auto; margin-right:auto;">
+          We hope you enjoyed this introductory session and found it inspiring. The coding journey ahead is filled with challenges, discoveries, and endless opportunities.
+        </p>
+        <div class="footer" style="font-size:16px; text-align:center;">
+          Made with <span class="heart">💗</span> by 
+          <span style="color:var(--muted); font-weight:600;">InfyCoders - IT 4th Year</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Quick section dots -->
+  <div class="nav-dots" id="dots">
+    <a class="dot" data-target="#s1" title="Header"></a>
+    <a class="dot" data-target="#s2" title="Banner"></a>
+    <a class="dot" data-target="#s3" title="Events"></a>
+    <a class="dot" data-target="#s4" title="Thank You"></a>
+  </div>
+
+  <!-- Truth Roulette Wheel Overlay Page -->
+  <div class="overlay" id="wheelPage" aria-hidden="true">
+    <div class="card glass" style="margin:16px auto; width:min(1200px, 100%); padding:18px">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap">
+        <div style="display:flex; align-items:center; gap:10px">
+          <span class="tag">Truth Roulette</span>
+          <strong>|</strong>
+          <span class="mini-note">Set team count → spin → chosen number is removed automatically</span>
+        </div>
+        <button class="btn" id="closeWheel" aria-label="Close" type="button">Close ✕</button>
+      </div>
+
+      <div class="wheel-wrap" style="margin-top:14px">
+        <div class="panel glass" style="display:grid; place-items:center">
+          <canvas id="wheel" width="800" height="800"></canvas>
+        </div>
+        <div class="panel glass">
+          <h3>Wheel Controls</h3>
+          <div class="grid">
+            <div>
+              <label for="teamCount">Teams (N)</label>
+              <input type="number" id="teamCount" min="2" max="60" value="12" />
+            </div>
+            <div>
+              <label for="wheelSize">Wheel Size</label>
+              <input type="range" id="wheelSize" min="380" max="760" value="640" />
+              <span class="mini-note">Adjusts the canvas display size</span>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px">
+            <button class="btn btn-primary" id="initWheel" type="button">Initialize / Reset</button>
+            <button class="btn btn-secondary" id="spin" type="button">Spin Now</button>
+            <button class="btn" id="removeSelected" type="button" title="Removes the last selected (if not auto-removed)">Remove Selected</button>
+            <button class="btn" id="restore" type="button">Restore All</button>
+          </div>
+
+          <div style="margin-top:14px">
+            <div class="pill">Remaining: <span id="remain">—</span></div>
+          </div>
+
+          <div style="margin-top:14px">
+            <h4 style="margin:8px 0 6px">Selection History</h4>
+            <div class="history" id="history"></div>
+          </div>
+
+          <div style="margin-top:14px">
+            <h4 style="margin:8px 0 6px">Remove Specific</h4>
+            <div style="display:flex; gap:8px; flex-wrap:wrap" id="removeGrid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz URL Modal (separate from wheel overlay to avoid CSS class toggles) -->
+  <div id="quizModal"
+       style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); backdrop-filter:blur(6px); z-index:100; justify-content:center; align-items:center;">
+    <div class="card glass" style="max-width:600px; width:90%; padding:28px; text-align:center; position:relative;">
+      <button id="closeQuizModal" style="position:absolute; top:12px; right:16px; background:none; border:none; font-size:20px; color:#ccc; cursor:pointer;" type="button">✕</button>
+      <h2 style="margin:0 0 20px 0; font-size:28px; font-weight:700; color:var(--muted);">Brainwave Blitz</h2>
+      <p style="opacity:.9; font-size:16px; margin-bottom:18px;">A quiz designed to tickle your brain and sharpen your wit.</p>
+      <p style="opacity:.9; font-size:16px; margin-bottom:18px;">30 questions await you, each with 90 seconds to conquer.</p>
+      <p style="opacity:.9; font-size:16px; margin-bottom:28px;">That’s it—brace yourself, and all the best!</p>
+
+      <div style="margin-top:18px; text-align:left;">
+        <label style="font-size:14px; opacity:.8;">Quiz URL:</label>
+        <div style="display:flex; align-items:center; gap:8px; margin-top:6px; background:rgba(255,255,255,0.08); padding:10px 12px; border-radius:10px;">
+          <input id="quizUrl" type="text" readonly value="https://join.quizhub.app"
+                 style="flex:1; background:none; border:none; color:#fff; font-size:15px; outline:none;">
+          <button id="copyQuizUrl" style="background:var(--muted); border:none; color:#000; padding:6px 10px; border-radius:6px; cursor:pointer;" type="button">📋</button>
+        </div>
+        <p style="font-size:13px; opacity:.7; margin-top:12px; text-align:center;">Copy the URL above and open it in your browser to start the quiz!</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== Scroll dots logic =====
+    (function(){
+      const sections=[...document.querySelectorAll('section')];
+      const dots=[...document.querySelectorAll('.dot')];
+      const setActive=()=>{
+        let idx=0, best=Infinity;
+        sections.forEach((s,i)=>{
+          const r=s.getBoundingClientRect();
+          const mid=Math.abs(r.top + r.height/2 - window.innerHeight/2);
+          if(mid<best){best=mid; idx=i;}
+        });
+        dots.forEach((d,i)=>d.classList.toggle('active', i===idx));
+      };
+      dots.forEach(d=>d.addEventListener('click',()=>document.querySelector(d.dataset.target).scrollIntoView({behavior:'smooth'})));
+      document.getElementById('snap').addEventListener('scroll', setActive, {passive:true});
+      setActive();
+    })();
+
+    // Make square images circular if needed
+    function markSquareIfNeeded(img){
+      if (!img.complete) { img.onload = ()=>markSquareIfNeeded(img); return; }
+      const sq = Math.abs(img.naturalWidth - img.naturalHeight) < 2;
+      img.dataset.shape = sq ? 'square' : 'rect';
+    }
+    markSquareIfNeeded(document.getElementById('collegeLogo'));
+    markSquareIfNeeded(document.getElementById('deptLogo'));
+
+    // ===== Wheel Overlay =====
+    const wheelPage = document.getElementById('wheelPage');
+    document.getElementById('openWheel').onclick = ()=>{ wheelPage.classList.add('show'); wheelPage.setAttribute('aria-hidden','false'); };
+    document.getElementById('closeWheel').onclick = ()=>{ wheelPage.classList.remove('show'); wheelPage.setAttribute('aria-hidden','true'); };
+
+    // ===== Spinner Logic =====
+    const canvas = document.getElementById('wheel');
+    const ctx = canvas.getContext('2d');
+    const teamCountInput = document.getElementById('teamCount');
+    const wheelSizeInput = document.getElementById('wheelSize');
+    const remainSpan = document.getElementById('remain');
+    const historyDiv = document.getElementById('history');
+    const removeGrid = document.getElementById('removeGrid');
+    let entries = [];
+    let lastSelected = null;
+    let rotation = 0;
+    let spinning = false;
+
+    function resizeCanvas(){
+      const size = parseInt(wheelSizeInput.value,10);
+      canvas.style.maxWidth = size + 'px';
+    }
+    wheelSizeInput.addEventListener('input', resizeCanvas);
+    resizeCanvas();
+
+    function initEntries(n){
+      entries = Array.from({length:n}, (_,i)=>i+1);
+      lastSelected = null;
+      rotation = 0;
+      historyDiv.innerHTML = '';
+      drawWheel();
+      syncMeta();
+    }
+
+    function syncMeta(){
+      remainSpan.textContent = entries.length;
+      removeGrid.innerHTML = '';
+      entries.forEach(num=>{
+        const b = document.createElement('button');
+        b.className = 'btn';
+        b.style.padding = '8px 10px';
+        b.textContent = num;
+        b.title = 'Remove '+num;
+        b.onclick = ()=>{ removeNumber(num); };
+        removeGrid.appendChild(b);
+      });
+    }
+
+    function pushHistory(num){
+      const tag = document.createElement('span');
+      tag.className='pill';
+      tag.textContent = '#' + num;
+      historyDiv.prepend(tag);
+    }
+
+    function removeNumber(num){
+      const idx = entries.indexOf(num);
+      if (idx >= 0){
+        entries.splice(idx,1);
+        syncMeta();
+        drawWheel();
+      }
+    }
+
+    function drawWheel(){
+      const W = canvas.width, H = canvas.height;
+      const cx=W/2, cy=H/2, r = Math.min(W,H)/2 - 6;
+      ctx.clearRect(0,0,W,H);
+
+      if(entries.length===0){
+        ctx.fillStyle = '#cfe3ff';
+        ctx.font = '700 28px Poppins, sans-serif';
+        ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText('All numbers used!', cx, cy);
+        return;
+      }
+
+      const slice = Math.PI * 2 / entries.length;
+      for(let i=0;i<entries.length;i++){
+        const start = rotation + i*slice;
+        const end = start + slice;
+
+        ctx.beginPath();
+        ctx.moveTo(cx,cy);
+        ctx.arc(cx,cy,r,start,end);
+        ctx.closePath();
+        const even = i%2===0;
+        ctx.fillStyle = even ? 'rgba(124,247,212,.18)' : 'rgba(138,162,255,.20)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.12)';
+        ctx.lineWidth=2;
+        ctx.stroke();
+
+        const mid = (start+end)/2;
+        const tx = cx + (r*0.7)*Math.cos(mid);
+        const ty = cy + (r*0.7)*Math.sin(mid);
+        ctx.save();
+        ctx.translate(tx,ty);
+        ctx.rotate(mid + Math.PI/2);
+        ctx.fillStyle = '#eaf0ff';
+        ctx.font = '700 30px Poppins, sans-serif';
+        ctx.textAlign='center';
+        ctx.textBaseline='middle';
+        ctx.fillText(entries[i], 0, 0);
+        ctx.restore();
+      }
+
+      // center hub
+      ctx.beginPath();
+      ctx.arc(cx,cy, r*0.08, 0, Math.PI*2);
+      ctx.fillStyle='rgba(255,255,255,.9)';
+      ctx.fill();
+
+      // pointer
+      ctx.beginPath();
+      ctx.moveTo(W-30, cy);
+      ctx.lineTo(W-2, cy-14);
+      ctx.lineTo(W-2, cy+14);
+      ctx.closePath();
+      ctx.fillStyle='rgba(255,255,255,.95)';
+      ctx.strokeStyle='rgba(255,255,255,.25)';
+      ctx.stroke();
+      ctx.fill();
+    }
+
+    function spin(){
+      if(spinning || entries.length===0) return;
+      spinning = true;
+
+      const total = entries.length;
+      const slice = Math.PI*2/total;
+
+      const targetIdx = Math.floor(Math.random() * total);
+      const targetCenterAngle = (targetIdx * slice) + slice/2;
+
+      const normRot = ((rotation % (Math.PI*2)) + Math.PI*2) % (Math.PI*2);
+      let delta = (Math.PI*2 - (normRot + targetCenterAngle)%(Math.PI*2))%(Math.PI*2);
+
+      const extra = Math.PI*2 * (4 + Math.floor(Math.random()*3)); // 4–6 spins
+      const finalDelta = delta + extra;
+
+      const duration = 4200 + Math.random()*1200;
+      const start = performance.now();
+      const startRot = rotation;
+
+      function easeOutCubic(t){ return 1 - Math.pow(1 - t, 3); }
+
+      function animate(now){
+        const t = Math.min(1, (now - start)/duration);
+        const eased = easeOutCubic(t);
+        rotation = startRot + finalDelta*eased;
+        drawWheel();
+        if(t<1){
+          requestAnimationFrame(animate);
+        }else{
+          const finalNorm = ((rotation % (Math.PI*2)) + Math.PI*2) % (Math.PI*2);
+          let idx = Math.floor(((Math.PI*2) - finalNorm) / slice) % entries.length;
+          if (idx < 0) idx += entries.length;
+          lastSelected = entries[idx];
+          pushHistory(lastSelected);
+          entries.splice(idx,1);
+          syncMeta();
+          drawWheel();
+          spinning = false;
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    document.getElementById('spin').onclick = spin;
+    document.getElementById('initWheel').onclick = ()=>{
+      const n = Math.max(2, Math.min(60, parseInt(teamCountInput.value||12,10)));
+      teamCountInput.value = n;
+      initEntries(n);
+    };
+    document.getElementById('removeSelected').onclick = ()=>{ if(lastSelected!=null){ removeNumber(lastSelected); lastSelected=null; } };
+    document.getElementById('restore').onclick = ()=>{
+      const n = Math.max(2, Math.min(60, parseInt(teamCountInput.value||12,10)));
+      initEntries(n);
+    };
+    document.getElementById('openWheel').addEventListener('click', ()=>{
+      const n = Math.max(2, Math.min(60, parseInt(teamCountInput.value||12,10)));
+      initEntries(n);
+    });
+
+    // ===== Quiz Modal logic =====
+    const quizModal = document.getElementById("quizModal");
+    const openQuizModal = document.getElementById("openQuizModal");
+    const closeQuizModal = document.getElementById("closeQuizModal");
+    const copyQuizUrl = document.getElementById("copyQuizUrl");
+
+    openQuizModal.onclick = () => { quizModal.style.display = "flex"; quizModal.setAttribute("aria-hidden","false"); };
+    closeQuizModal.onclick = () => { quizModal.style.display = "none"; quizModal.setAttribute("aria-hidden","true"); };
+    window.addEventListener('click', (e)=>{ if(e.target === quizModal) { quizModal.style.display = "none"; quizModal.setAttribute("aria-hidden","true"); } });
+
+    copyQuizUrl.onclick = async () => {
+      const input = document.getElementById("quizUrl");
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(input.value);
+        } else {
+          input.select();
+          document.execCommand("copy");
+        }
+        copyQuizUrl.textContent = "✅";
+      } catch {
+        copyQuizUrl.textContent = "❌";
+      } finally {
+        setTimeout(()=>copyQuizUrl.textContent = "📋", 1500);
+      }
+    };
+  </script>
+</body>
+</html>
